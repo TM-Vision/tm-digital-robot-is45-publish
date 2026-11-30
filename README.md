@@ -64,5 +64,4 @@ If you encounter issues installing Isaac Sim, refer to the official link below f
 
 ## References
 
-- [Omniverse IsaacSim Documentation](https://docs.isaacsim.omniverse.nvidia.com/latest/index.html)
-- [Nvidia Developer Forums](https://forums.developer.nvidia.com/)
+- [Isaac Sim 4.5.0 Docs (zip, 878 MB)](https://github.com/TM-Vision/tm-digital-robot-is45-publish/raw/main/docs/Isaac-Sim-Docs_4.5.0.zip)
