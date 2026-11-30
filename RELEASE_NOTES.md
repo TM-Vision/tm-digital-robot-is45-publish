@@ -1,5 +1,10 @@
 # Release Notes
 
+## [2.24.1] - 2026-11-30
+
+-   Docs: The Isaac Sim installation guides now link directly to the Isaac Sim 4.5.0 download, and the README links an offline copy of the Isaac Sim 4.5.0 documentation
+-   Improve: Cameras no longer copy every rendered frame from the GPU to host memory. The copy now happens only when an image is grabbed, which lowers CPU load, most noticeably with several cameras or at the default 2592×1944 EIH resolution
+
 ## [2.24.0] - 2026-08-10
 
 -   Add: TM3S is now selectable in the robot Model dropdown

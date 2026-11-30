@@ -1,0 +1,158 @@
+#usda 1.0
+(
+    defaultPrim = "VisionAxes"
+    metersPerUnit = 1
+    upAxis = "Z"
+    doc = """Vision pose axes marker.
+
+Reproduces the RGB axis overlay drawn by the vision system on the camera image:
+
+    red   = +X   (points right in the image)
+    green = +Y   (points down in the image)
+    blue  = +Z   (points into the image, away from the viewer)
+
+That is the OpenCV optical-frame convention (X right, Y down, Z forward) and it
+is right-handed: X cross Y = Z. Looking straight at the marker from -Z you see
+exactly what the photo shows: a red line to the right, a green line going down,
+and the blue axis collapsed to a dot at the origin because it runs along the
+line of sight.
+
+Style matches the overlay: three equal-length plain lines, no arrow heads, no
+origin dot, pure saturated primaries, emissive so they stay readable against a
+dark part under any lighting.
+
+Geometry is authored in metres. To resize, either change LINE_LENGTH/LINE_RADIUS
+below (they appear in the Cylinder height/radius/extent/translate values) or just
+set xformOp:scale on the VisionAxes root.
+
+    LINE_LENGTH = 0.05   (50 mm per axis)
+    LINE_RADIUS = 0.001  (1 mm, ~1/50 of the length, matching the overlay's
+                          thin-line look)
+
+Attaching it to an Isaac Sim camera: a USD camera looks down its own -Z with +Y
+up, whereas the vision system reports poses in the optical frame above. Parent
+this marker under the camera prim and set xformOp:rotateXYZ = (180, 0, 0) on it
+to convert USD camera frame -> OpenCV optical frame; the marker's axes then line
+up with the numbers the vision job returns.
+"""
+)
+
+def Xform "VisionAxes" (
+    kind = "component"
+    doc = "Root of the marker. Drive this prim with the pose reported by the vision system."
+)
+{
+    double3 xformOp:translate = (0, 0, 0)
+    double3 xformOp:rotateXYZ = (0, 0, 0)
+    float3 xformOp:scale = (1, 1, 1)
+    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ", "xformOp:scale"]
+
+    # Keep the marker out of the lighting solution - it is an annotation, not a part.
+    bool primvars:doNotCastShadows = 1
+
+    def Scope "Looks"
+    {
+        def Material "RedX"
+        {
+            token outputs:surface.connect = </VisionAxes/Looks/RedX/Shader.outputs:surface>
+
+            def Shader "Shader"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (1, 0, 0)
+                color3f inputs:emissiveColor = (1, 0, 0)
+                float inputs:metallic = 0
+                float inputs:roughness = 0.5
+                token outputs:surface
+            }
+        }
+
+        def Material "GreenY"
+        {
+            token outputs:surface.connect = </VisionAxes/Looks/GreenY/Shader.outputs:surface>
+
+            def Shader "Shader"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0, 1, 0)
+                color3f inputs:emissiveColor = (0, 1, 0)
+                float inputs:metallic = 0
+                float inputs:roughness = 0.5
+                token outputs:surface
+            }
+        }
+
+        def Material "BlueZ"
+        {
+            token outputs:surface.connect = </VisionAxes/Looks/BlueZ/Shader.outputs:surface>
+
+            def Shader "Shader"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0, 0, 1)
+                color3f inputs:emissiveColor = (0, 0, 1)
+                float inputs:metallic = 0
+                float inputs:roughness = 0.5
+                token outputs:surface
+            }
+        }
+    }
+
+    # +X - red - to the right in the camera image.
+    def Xform "AxisX" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </VisionAxes/Looks/RedX>
+
+        def Cylinder "Line"
+        {
+            uniform token axis = "X"
+            double height = 0.05
+            double radius = 0.001
+            float3[] extent = [(-0.025, -0.001, -0.001), (0.025, 0.001, 0.001)]
+            color3f[] primvars:displayColor = [(1, 0, 0)]
+            double3 xformOp:translate = (0.025, 0, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+    }
+
+    # +Y - green - downward in the camera image.
+    def Xform "AxisY" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </VisionAxes/Looks/GreenY>
+
+        def Cylinder "Line"
+        {
+            uniform token axis = "Y"
+            double height = 0.05
+            double radius = 0.001
+            float3[] extent = [(-0.001, -0.025, -0.001), (0.001, 0.025, 0.001)]
+            color3f[] primvars:displayColor = [(0, 1, 0)]
+            double3 xformOp:translate = (0, 0.025, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+    }
+
+    # +Z - blue - into the image, along the line of sight. Hidden in the photo
+    # because it projects onto the origin; visible here from any other angle.
+    def Xform "AxisZ" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </VisionAxes/Looks/BlueZ>
+
+        def Cylinder "Line"
+        {
+            uniform token axis = "Z"
+            double height = 0.05
+            double radius = 0.001
+            float3[] extent = [(-0.001, -0.001, -0.025), (0.001, 0.001, 0.025)]
+            color3f[] primvars:displayColor = [(0, 0, 1)]
+            double3 xformOp:translate = (0, 0, 0.025)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+    }
+}

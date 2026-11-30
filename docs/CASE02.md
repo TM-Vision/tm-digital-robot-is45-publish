@@ -17,7 +17,7 @@ In this case, you will learn how to control the digital I/O with a surface gripp
 -   Uncomment the two code block starting with the comment `=== (Surface Gripper Example)`. The code block should look like this:
 
     -   Code Block 1:
-        The code is about setting properties of the surface gripper, you can refer to the [TM Digital Robot Extension API](https://docs.omniverse.nvidia.com/isaacsim/latest/features/robots_simulation/ext_omni_isaac_surface_gripper.html) for more details.
+        The code is about setting properties of the surface gripper, you can refer to the Surface Gripper Extension page (`4.5.0/robot_simulation/ext_isaacsim_robot_surface_gripper.html` in the [Isaac Sim 4.5.0 offline docs](../README.md#references)) for more details.
 
         ![](images/20241231170250.png)
 
